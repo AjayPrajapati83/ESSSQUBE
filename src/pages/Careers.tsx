@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import PillNav from '../components/PillNav';
 import Footer from '../components/Footer';
+import { CheckCircle } from 'lucide-react';
+
+const WEB3FORMS_KEY = '48abb532-6acd-4861-84a4-53618031e4a9';
 
 export default function Careers() {
   const [formData, setFormData] = useState({
@@ -10,7 +13,9 @@ export default function Careers() {
     education: '',
     address: '',
     reason: '',
+    resumeLink: '',
   });
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData(prev => ({
@@ -19,21 +24,43 @@ export default function Careers() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Form Data:', formData);
-    // TODO: Connect this to contact@essqube.in via an email service
-    alert('Thank you for applying! Your application has been successfully submitted.');
-    
-    // Reset form locally
-    setFormData({
-      name: '',
-      phone: '',
-      email: '',
-      education: '',
-      address: '',
-      reason: '',
-    });
+    setStatus('loading');
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `New Career Application from ${formData.name}`,
+          from_name: 'ESSSqube Careers',
+          ...formData,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        setStatus('success');
+        setFormData({
+          name: '',
+          phone: '',
+          email: '',
+          education: '',
+          address: '',
+          reason: '',
+          resumeLink: '',
+        });
+        setTimeout(() => setStatus('idle'), 4000);
+      } else {
+        setStatus('error');
+        setTimeout(() => setStatus('idle'), 4000);
+      }
+    } catch {
+      setStatus('error');
+      setTimeout(() => setStatus('idle'), 4000);
+    }
   };
 
   return (
@@ -141,32 +168,37 @@ export default function Careers() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white/80 mb-2">Upload Resume</label>
-              <div className="relative">
-                <input
-                  type="file"
-                  name="resume"
-                  accept=".pdf,.doc,.docx"
-                  required
-                  className="block w-full text-sm text-white/60
-                    file:mr-4 file:py-3 file:px-6
-                    file:rounded-xl file:border-0
-                    file:text-sm file:font-semibold
-                    file:bg-white/10 file:text-white
-                    hover:file:bg-[#F26522] file:transition-colors
-                    border border-white/10 rounded-xl bg-white/5
-                    focus:outline-none focus:border-[#F26522] transition-colors"
-                />
-              </div>
-              <p className="text-white/40 text-xs mt-2">Accepted formats: PDF, DOC, DOCX (Max 5MB)</p>
+              <label className="block text-sm font-medium text-white/80 mb-2">Resume Link <span className="text-white/40 text-xs font-normal ml-1">(Optional)</span></label>
+              <input
+                type="url"
+                name="resumeLink"
+                value={formData.resumeLink}
+                onChange={handleChange}
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#F26522] focus:ring-1 focus:ring-[#F26522] transition-colors"
+                placeholder="https://drive.google.com/your-resume-link"
+              />
+              <p className="text-white/40 text-xs mt-2">Upload your resume to Google Drive, Dropbox, or any cloud storage and paste the link here</p>
             </div>
 
             <button
               type="submit"
-              className="mt-4 w-full bg-white text-black font-semibold rounded-xl py-4 hover:bg-[#F26522] hover:text-white transition-all duration-300 transform hover:scale-[1.02] active:scale-95 shadow-lg shadow-white/10 hover:shadow-[#F26522]/30"
+              disabled={status === 'loading'}
+              className="mt-4 w-full font-semibold rounded-xl py-4 transition-all duration-300 transform hover:scale-[1.02] active:scale-95 shadow-lg disabled:opacity-60 disabled:cursor-not-allowed bg-white text-black hover:bg-[#F26522] hover:text-white shadow-white/10 hover:shadow-[#F26522]/30"
             >
-              Submit Application
+              {status === 'loading' ? (
+                'Submitting...'
+              ) : status === 'success' ? (
+                <span className="flex items-center justify-center gap-2">
+                  <CheckCircle size={20} /> Application Sent!
+                </span>
+              ) : (
+                'Submit Application'
+              )}
             </button>
+
+            {status === 'error' && (
+              <p className="text-red-400 text-sm text-center">Something went wrong. Please try again or email us at esssqubeevents@gmail.com</p>
+            )}
           </form>
         </div>
       </div>
@@ -175,3 +207,4 @@ export default function Careers() {
     </div>
   );
 }
+

@@ -1,6 +1,52 @@
-import { ArrowRight, MapPin, Phone, Mail } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, MapPin, Phone, Mail, CheckCircle } from 'lucide-react';
+
+const WEB3FORMS_KEY = '48abb532-6acd-4861-84a4-53618031e4a9';
 
 export default function Contact() {
+  const [formData, setFormData] = useState({
+    name: '',
+    eventType: '',
+    email: '',
+    message: '',
+  });
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus('loading');
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `New Event Inquiry from ${formData.name}`,
+          from_name: 'ESSSqube Website',
+          ...formData,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        setStatus('success');
+        setFormData({ name: '', eventType: '', email: '', message: '' });
+        setTimeout(() => setStatus('idle'), 4000);
+      } else {
+        setStatus('error');
+        setTimeout(() => setStatus('idle'), 4000);
+      }
+    } catch {
+      setStatus('error');
+      setTimeout(() => setStatus('idle'), 4000);
+    }
+  };
+
   return (
     <section id="contact" className="pt-16 sm:pt-20 lg:pt-28 pb-16 sm:pb-20 lg:pb-28 text-white relative z-10 flora-divider">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
@@ -33,16 +79,24 @@ export default function Contact() {
             </p>
 
             {/* Form */}
-            <form className="flex flex-col gap-4 font-sans mb-10 lg:mb-0">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4 font-sans mb-10 lg:mb-0">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <input
                   type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
                   placeholder="Your Name"
                   className="flora-input rounded-xl px-5 py-4 text-white placeholder:text-white/40"
                   style={{ fontSize: '14px' }}
                 />
                 <input
                   type="text"
+                  name="eventType"
+                  value={formData.eventType}
+                  onChange={handleChange}
+                  required
                   placeholder="Event Type"
                   className="flora-input rounded-xl px-5 py-4 text-white placeholder:text-white/40"
                   style={{ fontSize: '14px' }}
@@ -50,11 +104,19 @@ export default function Contact() {
               </div>
               <input
                 type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
                 placeholder="Email Address"
                 className="flora-input rounded-xl px-5 py-4 text-white placeholder:text-white/40"
                 style={{ fontSize: '14px' }}
               />
               <textarea
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                required
                 placeholder="Tell us about your requirements..."
                 rows={4}
                 className="flora-input rounded-xl px-5 py-4 text-white placeholder:text-white/40 resize-none"
@@ -62,14 +124,31 @@ export default function Contact() {
               ></textarea>
               
               <button
-                type="button"
-                className="group relative h-[56px] rounded-xl overflow-hidden bg-[#F26522] flex items-center justify-center gap-3 w-full sm:w-auto sm:self-start sm:px-8 mt-2 transition-transform duration-200 hover:scale-[1.02]"
+                type="submit"
+                disabled={status === 'loading'}
+                className="group relative h-[56px] rounded-xl overflow-hidden bg-[#F26522] flex items-center justify-center gap-3 w-full sm:w-auto sm:self-start sm:px-8 mt-2 transition-all duration-200 hover:scale-[1.02] disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <span className="text-white font-semibold tracking-wide relative z-10" style={{ fontSize: '14px' }}>
-                  Send Message
-                </span>
-                <ArrowRight size={18} className="text-white relative z-10 group-hover:translate-x-1 transition-transform" />
+                {status === 'loading' ? (
+                  <span className="text-white font-semibold tracking-wide relative z-10" style={{ fontSize: '14px' }}>
+                    Sending...
+                  </span>
+                ) : status === 'success' ? (
+                  <span className="flex items-center gap-2 text-white font-semibold tracking-wide relative z-10" style={{ fontSize: '14px' }}>
+                    <CheckCircle size={18} /> Sent!
+                  </span>
+                ) : (
+                  <>
+                    <span className="text-white font-semibold tracking-wide relative z-10" style={{ fontSize: '14px' }}>
+                      Send Message
+                    </span>
+                    <ArrowRight size={18} className="text-white relative z-10 group-hover:translate-x-1 transition-transform" />
+                  </>
+                )}
               </button>
+
+              {status === 'error' && (
+                <p className="text-red-400 text-sm mt-1">Something went wrong. Please try again or email us directly.</p>
+              )}
             </form>
           </div>
 
@@ -115,8 +194,8 @@ export default function Contact() {
                     </div>
                     <div>
                       <p className="text-white font-medium mb-1" style={{ fontSize: '14px' }}>Email</p>
-                      <a href="mailto:contact@essqube.in" className="text-white/60 hover:text-[#F26522] transition-colors" style={{ fontSize: '13px' }}>
-                        contact@essqube.in
+                      <a href="mailto:esssqubeevents@gmail.com" className="text-white/60 hover:text-[#F26522] transition-colors" style={{ fontSize: '13px' }}>
+                        esssqubeevents@gmail.com
                       </a>
                     </div>
                   </div>
