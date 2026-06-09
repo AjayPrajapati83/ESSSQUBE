@@ -1,0 +1,158 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif: "Instrument Serif", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-dirtyline: "Dirtyline36Daysoftype2022", sans-serif;
+  --animate-marquee: marquee 20s linear infinite;
+  @keyframes marquee {
+    100% { transform: translateX(-50%); }
+  }
+}
+
+@font-face {
+  font-family: 'Dirtyline36Daysoftype2022';
+  src: url('/Dirtyline-36daysoftype-2022.woff2') format('woff2');
+  font-style: normal;
+  font-weight: normal;
+  text-rendering: optimizeLegibility;
+  font-display: swap;
+}
+
+body {
+  background-color: black;
+  color: white;
+}
+
+/* ── Flora / Green Theme Below Hero ── */
+
+/* Main content wrapper: deep olive-to-dark gradient */
+.flora-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 40%, rgba(58, 79, 40, 0.45) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 60%, rgba(42, 62, 30, 0.35) 0%, transparent 70%),
+    radial-gradient(ellipse 100% 80% at 50% 0%, rgba(30, 42, 22, 0.6) 0%, transparent 60%),
+    linear-gradient(180deg, #1a2614 0%, #151e10 30%, #111a0d 60%, #0d1409 100%);
+}
+
+/* Card glass effect — olive tinted */
+.flora-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.flora-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+/* Icon containers inside cards */
+.flora-icon-box {
+  background: rgba(58, 79, 40, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Section divider — soft organic green glow line */
+.flora-divider {
+  border-top: 1px solid rgba(120, 160, 80, 0.12);
+}
+
+/* Contact input fields on flora bg */
+.flora-input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.flora-input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(242, 101, 34, 0.7);
+  outline: none;
+}
+
+/* Footer area — slightly darker */
+.flora-footer {
+  background: rgba(0, 0, 0, 0.3);
+  border-top: 1px solid rgba(120, 160, 80, 0.1);
+}
+
+/* ── Event Marquee Slider ── */
+
+/* Row 1: slides left continuously */
+.event-marquee {
+  animation: event-scroll-left 40s linear infinite;
+  width: max-content;
+}
+.event-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Row 2: slides right continuously */
+.event-marquee-reverse {
+  animation: event-scroll-right 45s linear infinite;
+  width: max-content;
+}
+.event-marquee-reverse:hover {
+  animation-play-state: paused;
+}
+
+@keyframes event-scroll-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes event-scroll-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+/* CSS variable for the edge fade gradient to match flora-bg */
+.flora-bg {
+  --flora-edge: #1a2614;
+}
+
+/* ── Team Marquee Slider ── */
+
+.team-marquee {
+  animation: team-scroll-left 50s linear infinite;
+  width: max-content;
+}
+.team-marquee:hover {
+  animation-play-state: paused;
+}
+
+.team-marquee-reverse {
+  animation: team-scroll-right 55s linear infinite;
+  width: max-content;
+}
+.team-marquee-reverse:hover {
+  animation-play-state: paused;
+}
+
+@keyframes team-scroll-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes team-scroll-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+/* Transparent glass card for team section — bg image shines through */
+.team-glass-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+.team-glass-card:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  transform: translateY(-2px);
+}
